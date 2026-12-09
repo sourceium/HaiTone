@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#FEF08A">
+    <title>HaiTone Admin</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" />
+    <style>
+        :root {
+            color-scheme: light dark;
+            --ink: #121212; --surface: #fff; --bg: #F4F4F5; --inv: #fff;
+            --pink: #FBCFE8; --yellow: #FEF08A; --blue: #BFDBFE; --green: #BBF7D0; --red: #FCA5A5;
+            --b: 3px solid var(--ink); --sh: 4px 4px 0 var(--ink);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root { --ink: #F4F4F5; --surface: #1F1F23; --bg: #121214; --inv: #121212; }
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        [hidden] { display: none !important; }
+        html, body { background: var(--bg); }
+        body { color: var(--ink); font-family: 'Plus Jakarta Sans', sans-serif; }
+        button, input, select { font-family: inherit; color: inherit; }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0; user-select: none; }
+        .brand { font-family: 'Inter', sans-serif; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; line-height: 1; }
+        .brand small { display: block; font-size: 10px; letter-spacing: 3px; margin-bottom: 3px; opacity: 0.7; }
+
+        .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .card { width: 100%; max-width: 420px; background: var(--surface); border: var(--b); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); padding: 22px; }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 14px; background: var(--surface); border-bottom: var(--b); position: sticky; top: 0; z-index: 50; }
+        .top .brand { font-size: 22px; }
+        .who { font-size: 12px; font-weight: 700; opacity: 0.65; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wrap { max-width: 760px; margin: 0 auto; padding: 18px 20px calc(40px + env(safe-area-inset-bottom, 0px)); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; background: var(--surface); border: var(--b); border-radius: 12px; box-shadow: var(--sh); font-weight: 800; font-size: 13px; text-transform: uppercase; cursor: pointer; transition: 0.1s; }
+        .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn.primary { background: var(--yellow); color: #121212; }
+        .btn.dark { background: var(--ink); color: var(--inv); }
+        .btn.danger { background: var(--red); color: #121212; }
+        .btn.full { width: 100%; }
+        .btn.ico { padding: 9px; box-shadow: 3px 3px 0 var(--ink); border-radius: 10px; }
+        .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+        .tabs { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 18px; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { padding: 10px 18px; background: var(--surface); border: var(--b); border-radius: 50px; box-shadow: var(--sh); font-weight: 800; font-size: 13px; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+        .tab.active { background: var(--blue); color: #121212; transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+        .field > span { font-size: 12px; font-weight: 800; text-transform: uppercase; }
+        input, select { width: 100%; padding: 13px 14px; background: var(--surface); border: var(--b); border-radius: 12px; font-size: 16px; font-weight: 700; }
+        input[type=file] { padding: 10px; font-size: 14px; }
+        .hint { font-size: 12px; font-weight: 700; opacity: 0.65; margin-top: 4px; }
+        .err { color: #DC2626; font-weight: 800; font-size: 13px; margin-top: 12px; min-height: 18px; }
+        .seg { display: flex; gap: 10px; margin-bottom: 14px; }
+        .seg .btn { flex: 1; box-shadow: 3px 3px 0 var(--ink); }
+        .seg .btn.on { background: var(--blue); color: #121212; }
+        .prog { height: 12px; margin: 8px 0 4px; border: var(--b); border-radius: 10px; overflow: hidden; }
+        .prog i { display: block; height: 100%; width: 0; background: var(--green); transition: width 0.2s; }
+        audio { width: 100%; margin: 6px 0 14px; }
+
+        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+        .stat { padding: 14px 16px; border: var(--b); border-radius: 16px; box-shadow: var(--sh); color: #121212; }
+        .stat b { display: block; font-family: 'Inter', sans-serif; font-size: 30px; font-weight: 900; }
+        .stat span { font-size: 12px; font-weight: 800; text-transform: uppercase; }
+        .filters { display: grid; grid-template-columns: 1fr 150px; gap: 12px; margin-bottom: 18px; }
+        .filters .field { margin: 0; }
+
+        .row { display: flex; align-items: center; gap: 10px; padding: 12px; margin-bottom: 14px; background: var(--surface); border: var(--b); border-radius: 16px; box-shadow: var(--sh); }
+        .row .grow { flex: 1; min-width: 0; }
+        .row b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .row small { font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: 0.6; }
+        .row .play { width: 44px; height: 44px; flex: none; color: #121212; background: var(--pink); border: var(--b); border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 3px 3px 0 var(--ink); }
+        .row .play.on { background: var(--yellow); }
+        .empty { text-align: center; padding: 50px 10px; font-weight: 800; text-transform: uppercase; opacity: 0.55; }
+
+        .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); background: var(--ink); color: var(--inv); padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 13px; max-width: 90%; text-align: center; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 3000; }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div id="login" class="center">
+        <form id="loginForm" class="card" autocomplete="on">
+            <div class="brand" style="font-size: 30px; margin-bottom: 20px;"><small>Haldarai</small>HaiTone Admin</div>
+            <label class="field"><span>Email</span><input id="email" type="email" autocomplete="username" required></label>
+            <label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
+            <button class="btn primary full" id="loginBtn" type="submit">Sign in</button>
+            <p class="err" id="loginErr" role="alert"></p>
+        </form>
+    </div>
+
+    <!-- APP -->
+    <div id="app" hidden>
+        <header class="top">
+            <div class="brand"><small>Haldarai</small>HaiTone Admin</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="who" id="who"></span>
+                <button class="btn ico" id="logoutBtn" type="button" aria-label="Sign out"><span class="material-symbols-rounded">logout</span></button>
+            </div>
+        </header>
+
+        <main class="wrap">
+            <nav class="tabs" id="tabs">
+                <button class="tab active" data-tab="tones" type="button">Tones</button>
+                <button class="tab" data-tab="add" type="button" id="addTabBtn">Add</button>
+                <button class="tab" data-tab="cats" type="button">Categories</button>
+                <button class="tab" data-tab="settings" type="button">Settings</button>
+            </nav>
+
+            <!-- TONES -->
+            <section id="tab-tones">
+                <div class="stats">
+                    <div class="stat" style="background: var(--yellow)"><b id="statTones">0</b><span>Tones</span></div>
+                    <div class="stat" style="background: var(--blue)"><b id="statCats">0</b><span>Categories</span></div>
+                </div>
+                <div class="filters">
+                    <label class="field"><input id="q" type="search" placeholder="Search tones" aria-label="Search tones"></label>
+                    <label class="field"><select id="fCat" aria-label="Filter by category"></select></label>
+                </div>
+                <div id="toneRows"></div>
+            </section>
+
+            <!-- ADD / EDIT -->
+            <section id="tab-add" hidden>
+                <div class="card" style="max-width: none;">
+                    <h2 id="formTitle" style="margin-bottom: 16px;">Add new tone</h2>
+                    <label class="field"><span>Title</span><input id="title" maxlength="60" placeholder="e.g. Morning Birds"></label>
+                    <label class="field"><span>Category</span>
+                        <input id="category" maxlength="30" list="catList" placeholder="e.g. Ringtone, Alarm, Notification">
+                        <datalist id="catList"></datalist>
+                        <span class="hint">Pick an existing one or type a new name. New categories appear on the site automatically.</span>
+                    </label>
+                    <div class="seg">
+                        <button class="btn on" id="srcUpload" type="button">Upload file</button>
+                        <button class="btn" id="srcUrl" type="button">Paste URL</button>
+                    </div>
+                    <div id="upBox">
+                        <label class="field"><span>Audio file (mp3, m4a, ogg, wav · max 10 MB)</span><input id="file" type="file" accept="audio/*"></label>
+                        <div class="prog" id="progWrap" hidden><i id="prog"></i></div>
+                        <p class="hint" id="upStatus"></p>
+                    </div>
+                    <div id="urlBox" hidden>
+                        <label class="field"><span>Direct audio link (https)</span><input id="url" type="url" placeholder="https://.../tone.mp3"></label>
+                    </div>
+                    <audio id="prev" controls preload="none" hidden></audio>
+                    <div style="display:flex;gap:12px;">
+                        <button class="btn primary" id="saveBtn" type="button" style="flex:1;">Save tone</button>
+                        <button class="btn" id="cancelBtn" type="button" hidden>Cancel</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORIES -->
+            <section id="tab-cats" hidden>
+                <p class="hint" style="margin-bottom: 14px;">Categories come from your tones. Rename one here to update every tone inside it (rename to an existing name to merge).</p>
+                <div id="catRows"></div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section id="tab-settings" hidden>
+                <div class="card" style="max-width: none;">
+                    <h2 style="margin-bottom: 6px;">File upload (Cloudinary)</h2>
+                    <p class="hint" style="margin: 0 0 16px;">Free account. In Cloudinary create an <b>unsigned</b> upload preset, then enter the cloud name and preset below. Saved only in this browser. You can also skip this and use "Paste URL".</p>
+                    <label class="field"><span>Cloud name</span><input id="cloud" autocomplete="off" placeholder="my-cloud"></label>
+                    <label class="field"><span>Unsigned upload preset</span><input id="preset" autocomplete="off" placeholder="haitone_unsigned"></label>
+                    <button class="btn primary" id="saveCfg" type="button">Save settings</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const firebaseConfig = {
+  apiKey: "AIzaSyDSVZvE_GF0FgP9L2eNwiAXx983m4UBPCI",
+  authDomain: "haitone-web.firebaseapp.com",
+  databaseURL: "https://haitone-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "haitone-web",
+  storageBucket: "haitone-web.firebasestorage.app",
+  messagingSenderId: "402061641980",
+  appId: "1:402061641980:web:85a8c316a104a9f7d3ef79"
+};
+        const COL = 'ringtones';
+        const MAX_MB = 10;
+        let auth, db, tones = [], unsub = null, editId = null, src = 'upload', draftUrl = '';
+        const audio = new Audio();
+        audio.preload = 'none';
+        let playingId = null;
+
+        // --- helpers ---
+        let toastTimer;
+        function toast(m) {
+            const t = $('toast'); t.textContent = m; t.classList.add('show');
+            clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+        }
+        const fail = (e) => { console.error(e); toast(e && e.code === 'permission-denied' ? 'Permission denied. Check your Firestore rules and admin email.' : 'Something went wrong'); };
+        const ms = (ts) => ts === null ? Date.now() : (ts && ts.toMillis ? ts.toMillis() : 0);
+        const cfg = {
+            get() { try { return JSON.parse(localStorage.getItem('haitone_admin_cfg')) || {}; } catch (e) { return {}; } },
+            set(v) { try { localStorage.setItem('haitone_admin_cfg', JSON.stringify(v)); } catch (e) {} }
+        };
+        function icon(n) { const s = document.createElement('span'); s.className = 'material-symbols-rounded'; s.textContent = n; return s; }
+        function iconBtn(cls, name, label, fn) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label);
+            b.appendChild(icon(name)); b.onclick = fn; return b;
+        }
+        const cats = () => [...new Set(tones.map(t => t.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+        // --- auth ---
+        if (typeof firebase === 'undefined') {
+            $('loginErr').textContent = 'Firebase failed to load. Check your internet connection.';
+        } else {
+            firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth(); db = firebase.firestore();
+            auth.onAuthStateChanged(u => {
+                if (unsub) { unsub(); unsub = null; }
+                $('login').hidden = !!u; $('app').hidden = !u;
+                if (!u) return;
+                $('who').textContent = u.email || '';
+                unsub = db.collection(COL).onSnapshot(snap => {
+                    tones = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                        .map(t => ({ ...t, title: String(t.title || 'Untitled'), category: typeof t.category === 'string' ? t.category.trim() : '' }))
+                        .sort((a, b) => ms(b.timestamp) - ms(a.timestamp));
+                    renderAll();
+                }, fail);
+            });
+        }
+        $('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = $('loginBtn'); btn.disabled = true; $('loginErr').textContent = '';
+            try { await auth.signInWithEmailAndPassword($('email').value.trim(), $('password').value); }
+            catch (err) {
+                const c = err.code || '';
+                $('loginErr').textContent = /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c) ? 'Wrong email or password.'
+                    : c === 'auth/too-many-requests' ? 'Too many attempts. Try again later.'
+                    : c === 'auth/network-request-failed' ? 'No internet connection.'
+                    : 'Sign in failed. Make sure Email/Password sign-in is enabled.';
+            } finally { btn.disabled = false; }
+        });
+        $('logoutBtn').addEventListener('click', () => { audio.pause(); auth.signOut(); });
+
+        // --- tabs ---
+        function showTab(name) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+            ['tones', 'add', 'cats', 'settings'].forEach(n => { $('tab-' + n).hidden = n !== name; });
+            if (name !== 'tones') { audio.pause(); }
+            window.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+            if (t.dataset.tab === 'add' && editId) resetForm();
+            showTab(t.dataset.tab);
+        }));
+
+        // --- render ---
+        function renderAll() {
+            const list = cats();
+            $('statTones').textContent = tones.length;
+            $('statCats').textContent = list.length;
+
+            const sel = $('fCat'), cur = sel.value;
+            sel.innerHTML = '';
+            ['All', ...list].forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n === 'All' ? 'All categories' : n; sel.appendChild(o); });
+            sel.value = list.includes(cur) ? cur : 'All';
+
+            const dl = $('catList'); dl.innerHTML = '';
+            list.forEach(n => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+
+            renderTones(); renderCats();
+        }
+
+        function renderTones() {
+            const box = $('toneRows'); box.innerHTML = '';
+            const q = $('q').value.trim().toLowerCase(), c = $('fCat').value;
+            const list = tones.filter(t => (c === 'All' || t.category === c) && (!q || (t.title + ' ' + t.category).toLowerCase().includes(q)));
+            if (!list.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = tones.length ? 'No tones match' : 'No tones yet. Tap Add.'; box.appendChild(d); return; }
+            list.forEach(t => {
+                const row = document.createElement('div'); row.className = 'row';
+                const play = iconBtn('play' + (playingId === t.id && !audio.paused ? ' on' : ''), playingId === t.id && !audio.paused ? 'pause' : 'play_arrow', 'Play ' + t.title, () => togglePlay(t));
+                const g = document.createElement('div'); g.className = 'grow';
+                const b = document.createElement('b'); b.textContent = t.title;
+                const s = document.createElement('small'); s.textContent = t.category || 'No category';
+                g.append(b, s);
+                row.append(play, g,
+                    iconBtn('btn ico', 'edit', 'Edit ' + t.title, () => startEdit(t)),
+                    iconBtn('btn ico danger', 'delete', 'Delete ' + t.title, () => delTone(t)));
+                box.appendChild(row);
+            });
+        }
+
+        function renderCats() {
+            const box = $('catRows'); box.innerHTML = '';
+            const list = cats();
+            if (!list.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'No categories yet'; box.appendChild(d); return; }
+            list.forEach(n => {
+                const row = document.createElement('div'); row.className = 'row';
+                const g = document.createElement('div'); g.className = 'grow';
+                const b = document.createElement('b'); b.textContent = n;
+                const s = document.createElement('small'); s.textContent = tones.filter(t => t.category === n).length + ' tones';
+                g.append(b, s);
+                row.append(g, iconBtn('btn ico', 'edit', 'Rename ' + n, () => renameCat(n)));
+                box.appendChild(row);
+            });
+        }
+        $('q').addEventListener('input', renderTones);
+        $('fCat').addEventListener('change', renderTones);
+
+        // --- admin preview player ---
+        function togglePlay(t) {
+            if (playingId === t.id) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); return; }
+            playingId = t.id; audio.src = t.url;
+            audio.play().catch(e => { if (e.name !== 'AbortError') toast('Could not play this link'); });
+        }
+        ['play', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, () => { if (ev === 'ended') playingId = null; renderTones(); }));
+        audio.addEventListener('error', () => { if (playingId) { toast('Could not play this link'); playingId = null; renderTones(); } });
+
+        // --- add / edit form ---
+        function setSrc(s) {
+            src = s;
+            $('srcUpload').classList.toggle('on', s === 'upload'); $('srcUrl').classList.toggle('on', s === 'url');
+            $('upBox').hidden = s !== 'upload'; $('urlBox').hidden = s !== 'url';
+        }
+        $('srcUpload').addEventListener('click', () => setSrc('upload'));
+        $('srcUrl').addEventListener('click', () => setSrc('url'));
+
+        function setPreview(url) {
+            const p = $('prev');
+            if (!url) { p.pause(); p.removeAttribute('src'); p.hidden = true; return; }
+            p.src = url; p.hidden = false;
+        }
+        function resetForm() {
+            editId = null; draftUrl = '';
+            ['title', 'category', 'url'].forEach(i => { $(i).value = ''; });
+            $('file').value = ''; $('upStatus').textContent = ''; $('progWrap').hidden = true; $('prog').style.width = '0';
+            $('formTitle').textContent = 'Add new tone'; $('saveBtn').textContent = 'Save tone'; $('cancelBtn').hidden = true;
+            setSrc('upload'); setPreview('');
+        }
+        function startEdit(t) {
+            audio.pause();
+            editId = t.id; draftUrl = t.url;
+            $('title').value = t.title; $('category').value = t.category; $('url').value = t.url;
+            $('formTitle').textContent = 'Edit tone'; $('saveBtn').textContent = 'Update tone'; $('cancelBtn').hidden = false;
+            setSrc('url'); setPreview(t.url); showTab('add');
+        }
+        $('cancelBtn').addEventListener('click', () => { resetForm(); showTab('tones'); });
+        $('url').addEventListener('change', () => { const u = $('url').value.trim(); setPreview(/^https:\/\//i.test(u) ? u : ''); });
+
+        // Upload to Cloudinary (unsigned) with progress
+        $('file').addEventListener('change', () => {
+            const f = $('file').files[0];
+            if (!f) return;
+            const c = cfg.get();
+            if (!c.cloud || !c.preset) { toast('Add Cloudinary details in Settings first'); $('file').value = ''; return; }
+            if (!/^audio\//.test(f.type)) { toast('Please choose an audio file'); $('file').value = ''; return; }
+            if (f.size > MAX_MB * 1024 * 1024) { toast('File is larger than ' + MAX_MB + ' MB'); $('file').value = ''; return; }
+            if (!$('title').value.trim()) $('title').value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 60);
+
+            const fd = new FormData();
+            fd.append('file', f); fd.append('upload_preset', c.preset);
+            const x = new XMLHttpRequest();
+            x.open('POST', 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(c.cloud) + '/auto/upload');
+            $('progWrap').hidden = false; $('prog').style.width = '0'; $('upStatus').textContent = 'Uploading...'; $('saveBtn').disabled = true;
+            x.upload.onprogress = (e) => { if (e.lengthComputable) $('prog').style.width = (e.loaded / e.total * 100) + '%'; };
+            x.onload = () => {
+                $('saveBtn').disabled = false;
+                try {
+                    const r = JSON.parse(x.responseText);
+                    if (x.status < 200 || x.status >= 300 || !r.secure_url) throw new Error((r.error && r.error.message) || 'Upload failed');
+                    draftUrl = r.secure_url; setPreview(draftUrl); $('upStatus').textContent = 'Uploaded. Ready to save.';
+                } catch (err) { $('upStatus').textContent = 'Upload failed: ' + err.message; draftUrl = ''; }
+            };
+            x.onerror = () => { $('saveBtn').disabled = false; $('upStatus').textContent = 'Upload failed. Check your connection.'; };
+            x.send(fd);
+        });
+
+        function probe(url) {
+            return new Promise((res, rej) => {
+                const a = new Audio(); a.preload = 'metadata';
+                const t = setTimeout(rej, 10000);
+                a.onloadedmetadata = () => { clearTimeout(t); res(); };
+                a.onerror = () => { clearTimeout(t); rej(); };
+                a.src = url;
+            });
+        }
+
+        $('saveBtn').addEventListener('click', async () => {
+            const title = $('title').value.trim().slice(0, 60), category = $('category').value.trim().slice(0, 30);
+            const url = src === 'url' ? $('url').value.trim() : draftUrl;
+            if (!title) return toast('Enter a title');
+            if (!category) return toast('Enter a category');
+            if (!/^https:\/\//i.test(url)) return toast(src === 'url' ? 'Audio link must start with https://' : 'Upload a file first');
+            const btn = $('saveBtn'); btn.disabled = true;
+            try {
+                if (src === 'url' && url !== draftUrl) {
+                    try { await probe(url); } catch (e) { if (!confirm('This link could not be played in the browser. Save anyway?')) return; }
+                }
+                if (editId) await db.collection(COL).doc(editId).update({ title, category, url });
+                else await db.collection(COL).add({ title, category, url, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+                toast(editId ? 'Tone updated' : 'Tone added');
+                resetForm(); showTab('tones');
+            } catch (e) { fail(e); }
+            finally { btn.disabled = false; }
+        });
+
+        async function delTone(t) {
+            if (!confirm('Delete "' + t.title + '"? This cannot be undone.\n(The audio file itself stays on your host.)')) return;
+            try { if (playingId === t.id) { audio.pause(); playingId = null; } await db.collection(COL).doc(t.id).delete(); toast('Deleted'); }
+            catch (e) { fail(e); }
+        }
+
+        async function renameCat(name) {
+            const n = (prompt('New name for "' + name + '"', name) || '').trim().slice(0, 30);
+            if (!n || n === name) return;
+            const ids = tones.filter(t => t.category === name).map(t => t.id);
+            try {
+                for (let i = 0; i < ids.length; i += 400) {
+                    const b = db.batch();
+                    ids.slice(i, i + 400).forEach(id => b.update(db.collection(COL).doc(id), { category: n }));
+                    await b.commit();
+                }
+                toast('Category renamed');
+            } catch (e) { fail(e); }
+        }
+
+        // --- settings ---
+        const saved = cfg.get();
+        $('cloud').value = saved.cloud || ''; $('preset').value = saved.preset || '';
+        $('saveCfg').addEventListener('click', () => {
+            cfg.set({ cloud: $('cloud').value.trim(), preset: $('preset').value.trim() });
+            toast('Settings saved');
+        });
+    </script>
+</body>
+</html>
