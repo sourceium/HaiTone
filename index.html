@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#FEF08A">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        /* Apply the saved theme before first paint (no flash) */
+        (function () {
+            try {
+                var p = JSON.parse(localStorage.getItem('haitone_theme'));
+                var d = p === 'dark' || (p !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- --- SEO --- -->
+    <title>HaiTone – Free Ringtones, Alarm and Notification Sounds</title>
+    <meta name="description" content="Discover a curated collection of free ringtones, alarm tones and notification sounds. Preview instantly and download or set them on your phone with HaiTone.">
+    <meta name="keywords" content="Ringtones, Alarm Tones, Notification Sounds, Free Ringtones, Mobile Sounds, Haldarai, HaiTone">
+    <meta name="author" content="Haldarai">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://HaiTone.vercel.app">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Space+Grotesk:wght@700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" />
+
+    <style>
+        :root {
+            color-scheme: light;
+            --neo-black: #121212;
+            --accent-pink: #FBCFE8; --accent-yellow: #FEF08A; --accent-blue: #BFDBFE;
+            --ink: #121212; --surface: #FFFFFF; --bg: #F4F4F5; --inv-text: #FFFFFF;
+            --divider: #d1d5db; --skel-a: #e5e7eb; --skel-b: #f3f4f6;
+            --b: 3px solid var(--ink);
+            --sh: 6px 6px 0px var(--ink); --sh-sm: 4px 4px 0px var(--ink);
+            --f-logo: 'Inter', sans-serif; --f-sub: 'Space Grotesk', sans-serif; --f-ui: 'Plus Jakarta Sans', sans-serif;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --ink: #F4F4F5; --surface: #1F1F23; --bg: #121214; --inv-text: #121212;
+            --divider: #52525B; --skel-a: #27272A; --skel-b: #34343A;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html { background: var(--bg); }
+        body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); overflow-x: hidden; }
+        button, input { font-family: inherit; color: inherit; }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0; user-select: none; }
+
+        /* --- BRANDING --- */
+        .brand-container { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+        .brand-top { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .brand-icon { font-variation-settings: 'FILL' 1; color: var(--ink); }
+        .brand-divider { width: 1.5px; height: 18px; background-color: var(--divider); }
+        .brand-subtext { font-family: var(--f-sub); font-weight: 700; letter-spacing: 4px; text-transform: uppercase; }
+        .brand-maintext { font-family: var(--f-logo); font-weight: 900; letter-spacing: -1.5px; text-transform: uppercase; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.1)); }
+
+        /* --- SPLASH --- */
+        #splash-screen {
+            position: fixed; inset: 0; background: var(--accent-yellow); color: #121212; --ink: #121212; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        #splash-screen.hidden { transform: translateY(-100%); pointer-events: none; }
+        .loader { width: 40px; height: 40px; border: 5px solid var(--ink); border-bottom-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; margin-top: 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- HEADER --- */
+        .main-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: calc(15px + env(safe-area-inset-top, 0px)) 24px 15px;
+            background: var(--surface); border-bottom: var(--b); position: sticky; top: 0; z-index: 100;
+        }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .neo-btn {
+            background: var(--surface); border: var(--b); border-radius: 12px; box-shadow: var(--sh-sm);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s;
+        }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--ink); }
+        .neo-btn.active { background: var(--accent-pink); color: var(--neo-black); }
+        #favToggleBtn.active .material-symbols-rounded { font-variation-settings: 'FILL' 1; }
+        .icon-btn { width: 50px; height: 50px; }
+        .neo-btn:focus-visible, .cat-chip:focus-visible, .theme-opt:focus-visible, .play-btn:focus-visible, .mini:focus-visible, .search input:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; }
+
+        /* --- THEME MENU --- */
+        .theme-wrap { position: relative; }
+        .theme-menu {
+            display: none; flex-direction: column; gap: 6px; position: absolute; top: calc(100% + 14px); right: 0;
+            min-width: 190px; padding: 8px; z-index: 150; background: var(--surface); border: var(--b); border-radius: 16px; box-shadow: var(--sh-sm);
+        }
+        .theme-menu.open { display: flex; }
+        .theme-opt {
+            display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px;
+            background: transparent; border: 2.5px solid transparent; border-radius: 12px; font-size: 14px; font-weight: 800; text-align: left; cursor: pointer;
+        }
+        .theme-opt .check { margin-left: auto; visibility: hidden; }
+        .theme-opt.selected { background: var(--accent-yellow); color: var(--neo-black); border-color: var(--ink); }
+        .theme-opt.selected .check { visibility: visible; }
+
+        /* --- CONTENT --- */
+        .content-area { padding: 20px 20px calc(30px + env(safe-area-inset-bottom, 0px)); max-width: 900px; margin: 0 auto; }
+        .search { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; background: var(--surface); border: var(--b); border-radius: 14px; box-shadow: var(--sh-sm); }
+        .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; font-weight: 700; -webkit-appearance: none; appearance: none; }
+        .search input::placeholder { color: var(--ink); opacity: 0.45; }
+        .category-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 18px 5px 25px; scrollbar-width: none; }
+        .category-scroll::-webkit-scrollbar { display: none; }
+        .cat-chip {
+            padding: 12px 20px; background: var(--surface); border: var(--b); border-radius: 50px; cursor: pointer;
+            font-weight: 800; font-size: 13px; text-transform: uppercase; box-shadow: 4px 4px 0px var(--ink); white-space: nowrap;
+        }
+        .cat-chip.active { background: var(--accent-blue); color: var(--neo-black); transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--ink); }
+
+        /* --- TONE LIST --- */
+        .tone-list { display: grid; grid-template-columns: 1fr; gap: 18px; }
+        .tone-card {
+            display: flex; align-items: center; gap: 14px; padding: 12px; cursor: pointer;
+            background: var(--surface); border: var(--b); border-radius: 20px; box-shadow: var(--sh-sm); transition: 0.15s;
+        }
+        .tone-card.playing { background: var(--accent-yellow); color: var(--neo-black); }
+        .tone-card.skeleton { height: 112px; cursor: default; background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+        .play-btn {
+            flex: none; width: 56px; height: 56px; border: var(--b); border-radius: 16px; cursor: pointer; color: var(--neo-black);
+            display: flex; align-items: center; justify-content: center; box-shadow: 3px 3px 0px var(--ink); transition: 0.1s;
+        }
+        .play-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px var(--ink); }
+        .play-btn .material-symbols-rounded { font-size: 32px; font-variation-settings: 'FILL' 1; }
+        .tone-card.playing .play-btn { background: var(--neo-black) !important; color: var(--accent-yellow); }
+        .tone-info { flex: 1; min-width: 0; }
+        .tone-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tone-meta { margin-top: 3px; font-size: 12px; font-weight: 700; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.4px; }
+        .bar { height: 10px; margin-top: 10px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--surface); }
+        .bar i { display: block; height: 100%; width: 0; background: var(--accent-pink); }
+        .tone-actions { display: flex; flex-direction: column; gap: 8px; }
+        .mini {
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+            background: var(--surface); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 2px 2px 0px var(--ink);
+        }
+        .mini:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--ink); }
+        .mini:disabled { opacity: 0.6; cursor: wait; }
+        .mini.liked { background: var(--accent-pink); color: var(--neo-black); }
+        .mini.liked .material-symbols-rounded { font-variation-settings: 'FILL' 1; }
+
+        .state-box { grid-column: 1 / -1; text-align: center; padding: 70px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .state-box .material-symbols-rounded { font-size: 48px; opacity: 0.5; }
+        .state-box p { font-weight: 800; text-transform: uppercase; opacity: 0.6; }
+        .state-box .neo-btn, .more-btn { padding: 12px 28px; font-weight: 800; font-size: 14px; text-transform: uppercase; background: var(--accent-yellow); color: var(--neo-black); }
+        .more-btn { justify-self: center; margin-top: 4px; }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
+            background: var(--ink); color: var(--inv-text); padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 13px;
+            max-width: 90%; text-align: center; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 3000;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        @media (min-width: 768px) { .tone-list { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="brand-container" style="align-items: center;">
+            <div class="brand-top">
+                <span class="material-symbols-rounded brand-icon" style="font-size: 40px;">music_note</span>
+                <div class="brand-divider" style="height: 30px;"></div>
+                <span class="brand-subtext" style="font-size: 18px;">HALDARAI</span>
+            </div>
+            <div class="brand-maintext" style="font-size: 48px;">HAITONE</div>
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="brand-container">
+            <div class="brand-top">
+                <span class="material-symbols-rounded brand-icon" style="font-size: 20px;">music_note</span>
+                <div class="brand-divider" style="height: 14px;"></div>
+                <span class="brand-subtext" style="font-size: 10px; letter-spacing: 2px;">HALDARAI</span>
+            </div>
+            <div class="brand-maintext" style="font-size: 24px;">HAITONE</div>
+        </div>
+        <div class="header-actions">
+            <div class="theme-wrap">
+                <button type="button" class="neo-btn icon-btn" id="themeBtn" aria-label="Choose theme" aria-haspopup="menu" aria-expanded="false">
+                    <span class="material-symbols-rounded" id="themeIcon">brightness_auto</span>
+                </button>
+                <div class="theme-menu" id="themeMenu" role="menu" aria-label="Theme">
+                    <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-pref="system"><span class="material-symbols-rounded">brightness_auto</span>System<span class="material-symbols-rounded check">check</span></button>
+                    <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-pref="light"><span class="material-symbols-rounded">light_mode</span>Light<span class="material-symbols-rounded check">check</span></button>
+                    <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-pref="dark"><span class="material-symbols-rounded">dark_mode</span>Dark<span class="material-symbols-rounded check">check</span></button>
+                </div>
+            </div>
+            <button type="button" class="neo-btn icon-btn" id="favToggleBtn" aria-label="Show favorites" aria-pressed="false">
+                <span class="material-symbols-rounded">favorite</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="content-area">
+        <label class="search">
+            <span class="material-symbols-rounded">search</span>
+            <input id="searchInput" type="search" placeholder="Search sounds" autocomplete="off" enterkeyhint="search" aria-label="Search sounds">
+        </label>
+        <div class="category-scroll" id="categoryBar"></div>
+        <div class="tone-list" id="toneList"></div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const inApp = () => !!window.HaiToneAndroid;
+
+        const store = {
+            get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+        };
+
+        // --- THEME: system / light / dark ---
+        const THEMES = {
+            system: { icon: 'brightness_auto', label: 'System' },
+            light: { icon: 'light_mode', label: 'Light' },
+            dark: { icon: 'dark_mode', label: 'Dark' }
+        };
+        const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        let themePref = store.get('haitone_theme', 'system');
+        if (!THEMES[themePref]) themePref = 'system';
+
+        function applyTheme() {
+            const dark = themePref === 'dark' || (themePref === 'system' && !!(darkQuery && darkQuery.matches));
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1C1C1F' : '#FEF08A');
+            $('themeIcon').textContent = THEMES[themePref].icon;
+            document.querySelectorAll('.theme-opt').forEach(o => {
+                const on = o.dataset.pref === themePref;
+                o.classList.toggle('selected', on);
+                o.setAttribute('aria-checked', on);
+            });
+            try { if (window.HaiToneAndroid && window.HaiToneAndroid.onThemeChanged) window.HaiToneAndroid.onThemeChanged(dark); } catch (e) {}
+        }
+        const themeMenuOpen = () => $('themeMenu').classList.contains('open');
+        function toggleThemeMenu(force) {
+            const open = typeof force === 'boolean' ? force : !themeMenuOpen();
+            $('themeMenu').classList.toggle('open', open);
+            $('themeBtn').setAttribute('aria-expanded', open);
+        }
+        function setTheme(pref) {
+            themePref = pref;
+            store.set('haitone_theme', pref);
+            applyTheme();
+            toggleThemeMenu(false);
+            toast('Theme: ' + THEMES[pref].label);
+        }
+        const onSystemThemeChange = () => { if (themePref === 'system') applyTheme(); };
+        if (darkQuery) {
+            if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSystemThemeChange);
+            else if (darkQuery.addListener) darkQuery.addListener(onSystemThemeChange);
+        }
+        applyTheme();
+        document.body.classList.toggle('in-app', inApp());
+
+        // --- STATE ---
+        const firebaseConfig = {
+  apiKey: "AIzaSyDSVZvE_GF0FgP9L2eNwiAXx983m4UBPCI",
+  authDomain: "haitone-web.firebaseapp.com",
+  databaseURL: "https://haitone-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "haitone-web",
+  storageBucket: "haitone-web.firebasestorage.app",
+  messagingSenderId: "402061641980",
+  appId: "1:402061641980:web:85a8c316a104a9f7d3ef79"
+};
+        const COLORS = ['#FBCFE8', '#FEF08A', '#BFDBFE', '#BBF7D0'];
+        const PAGE = 24;
+        let tones = [], cats = [], cat = 'All', query = '', showFav = false, visible = PAGE;
+        let loaded = false, loadError = false;
+        let likes = store.get('haitone_likes', []);
+        if (!Array.isArray(likes)) likes = [];
+
+        // --- SPLASH (never gets stuck) ---
+        let splashDone = false, minTime = false, dataReady = false;
+        function tryHideSplash(force) {
+            if (splashDone || !(force || (minTime && dataReady))) return;
+            splashDone = true;
+            const s = $('splash-screen');
+            s.classList.add('hidden');
+            setTimeout(() => { s.style.display = 'none'; }, 700);
+        }
+        setTimeout(() => { minTime = true; tryHideSplash(); }, inApp() ? 400 : 1200);
+        setTimeout(() => tryHideSplash(true), 4000);
+
+        // --- HELPERS ---
+        let toastTimer;
+        function toast(msg) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+        }
+        const colorFor = (id) => {
+            let h = 0;
+            for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0;
+            return COLORS[Math.abs(h) % COLORS.length];
+        };
+        const millis = (ts) => ts && ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : 0);
+        const fmt = (s) => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+        function icon(name) {
+            const s = document.createElement('span');
+            s.className = 'material-symbols-rounded';
+            s.textContent = name;
+            return s;
+        }
+
+        // --- AUDIO PREVIEW (one sound at a time) ---
+        const audio = new Audio();
+        audio.preload = 'none';
+        let playingId = null;
+        const cardMap = new Map();
+
+        function syncPlay() {
+            cardMap.forEach((c, id) => {
+                const on = id === playingId;
+                c.classList.toggle('playing', on);
+                c._ic.textContent = on && !audio.paused ? 'pause' : 'play_arrow';
+                if (!on) c._bar.style.width = '0%';
+            });
+        }
+        function playError(e) {
+            if (e && e.name === 'AbortError') return; // switched to another sound
+            toast('Could not play this sound');
+            playingId = null;
+            syncPlay();
+        }
+        function togglePlay(t) {
+            if (playingId === t.id) {
+                if (audio.paused) audio.play().catch(playError); else audio.pause();
+                return;
+            }
+            playingId = t.id;
+            audio.src = t.url;
+            audio.play().catch(playError);
+            syncPlay();
+        }
+        function stopPlayback() { audio.pause(); playingId = null; syncPlay(); }
+
+        audio.addEventListener('play', syncPlay);
+        audio.addEventListener('pause', syncPlay);
+        audio.addEventListener('ended', () => { playingId = null; syncPlay(); });
+        audio.addEventListener('error', () => { if (playingId) playError(); });
+        audio.addEventListener('timeupdate', () => {
+            const c = cardMap.get(playingId);
+            if (c && audio.duration) c._bar.style.width = (audio.currentTime / audio.duration * 100) + '%';
+        });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) audio.pause(); });
+
+        // --- DOWNLOAD (web) / SET SOUND (Android app) ---
+        const safeName = (s) => (String(s || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 60)) || 'HaiTone';
+        function extOf(blob, url) {
+            const m = /\.(mp3|m4a|aac|ogg|opus|wav)(?:\?|#|$)/i.exec(url);
+            if (m) return m[1].toLowerCase();
+            const ty = blob.type;
+            return /mp4|m4a|aac/.test(ty) ? 'm4a' : /ogg|opus/.test(ty) ? 'ogg' : /wav/.test(ty) ? 'wav' : 'mp3';
+        }
+        function triggerDownload(href, filename, newTab) {
+            const a = document.createElement('a');
+            a.href = href;
+            if (filename) a.download = filename;
+            if (newTab) { a.target = '_blank'; a.rel = 'noopener'; }
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+        async function getTone(t, btn) {
+            if (!/^https:\/\//i.test(t.url)) { toast('Invalid audio link'); return; }
+            if (inApp()) {
+                try { window.HaiToneAndroid.applyTone(t.url, (t.title || 'Tone').slice(0, 60)); }
+                catch (e) { toast('Could not open sound options'); }
+                return;
+            }
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.firstChild.textContent = 'hourglass_top';
+            try {
+                const res = await fetch(t.url, { mode: 'cors' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const blob = await res.blob();
+                const href = URL.createObjectURL(blob);
+                triggerDownload(href, safeName(t.title) + '.' + extOf(blob, t.url));
+                setTimeout(() => URL.revokeObjectURL(href), 10000);
+                toast('Download started');
+            } catch (e) {
+                triggerDownload(t.url, '', true);
+                toast('Opened in a new tab. Long-press to save.');
+            } finally {
+                btn.disabled = false;
+                btn.firstChild.textContent = 'download';
+            }
+        }
+
+        // --- CATEGORIES & FILTERS ---
+        function renderCategories() {
+            const bar = $('categoryBar');
+            bar.innerHTML = '';
+            ['All', ...cats].forEach(name => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cat-chip' + (name === cat && !showFav ? ' active' : '');
+                b.textContent = name;
+                b.onclick = () => { cat = name; showFav = false; resetView(); };
+                bar.appendChild(b);
+            });
+        }
+        function syncFavBtn() {
+            const b = $('favToggleBtn');
+            b.classList.toggle('active', showFav);
+            b.setAttribute('aria-pressed', showFav);
+        }
+        function resetView() {
+            visible = PAGE;
+            stopPlayback();
+            syncFavBtn();
+            renderCategories();
+            render();
+        }
+        const filtered = () => tones.filter(t =>
+            (showFav ? likes.includes(t.id) : (cat === 'All' || t.category === cat)) &&
+            (!query || ((t.title || '') + ' ' + (t.category || '')).toLowerCase().includes(query)));
+
+        // --- LIST ---
+        function stateBox(iconName, text, retry) {
+            const d = document.createElement('div');
+            d.className = 'state-box';
+            const p = document.createElement('p');
+            p.textContent = text;
+            d.append(icon(iconName), p);
+            if (retry) {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'neo-btn'; b.textContent = 'Retry'; b.onclick = retry;
+                d.appendChild(b);
+            }
+            return d;
+        }
+
+        function makeCard(t) {
+            const liked = likes.includes(t.id);
+            const card = document.createElement('div');
+            card.className = 'tone-card';
+
+            const play = document.createElement('button');
+            play.type = 'button'; play.className = 'play-btn';
+            play.style.background = colorFor(t.id);
+            play.setAttribute('aria-label', 'Play or pause ' + (t.title || 'sound'));
+            const pi = icon('play_arrow');
+            play.appendChild(pi);
+
+            const info = document.createElement('div');
+            info.className = 'tone-info';
+            const title = document.createElement('div');
+            title.className = 'tone-title';
+            title.textContent = t.title || 'Untitled';
+            const meta = document.createElement('div');
+            meta.className = 'tone-meta';
+            meta.textContent = (t.category || 'Tone') + (t.duration ? ' • ' + fmt(t.duration) : '');
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            const fill = document.createElement('i');
+            bar.appendChild(fill);
+            bar.onclick = (e) => {
+                e.stopPropagation();
+                if (playingId !== t.id || !audio.duration) return;
+                const r = bar.getBoundingClientRect();
+                audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audio.duration;
+            };
+            info.append(title, meta, bar);
+
+            const heart = document.createElement('button');
+            heart.type = 'button';
+            heart.className = 'mini' + (liked ? ' liked' : '');
+            heart.setAttribute('aria-label', 'Toggle favorite');
+            heart.setAttribute('aria-pressed', liked);
+            heart.appendChild(icon('favorite'));
+            heart.onclick = (e) => { e.stopPropagation(); toggleLike(t.id, heart); };
+
+            const act = document.createElement('button');
+            act.type = 'button'; act.className = 'mini';
+            act.setAttribute('aria-label', inApp() ? 'Set as ringtone, alarm or notification' : 'Download');
+            act.appendChild(icon(inApp() ? 'ring_volume' : 'download'));
+            act.onclick = (e) => { e.stopPropagation(); getTone(t, act); };
+
+            const actions = document.createElement('div');
+            actions.className = 'tone-actions';
+            actions.append(heart, act);
+
+            card._ic = pi; card._bar = fill;
+            card.onclick = () => togglePlay(t);
+            card.append(play, info, actions);
+            cardMap.set(t.id, card);
+            return card;
+        }
+
+        function render() {
+            const list = $('toneList');
+            list.innerHTML = '';
+            cardMap.clear();
+
+            if (loadError && !loaded) { list.appendChild(stateBox('cloud_off', 'Could not load sounds', () => location.reload())); return; }
+            if (!loaded) {
+                for (let i = 0; i < 6; i++) { const s = document.createElement('div'); s.className = 'tone-card skeleton'; list.appendChild(s); }
+                return;
+            }
+            const all = filtered();
+            if (!all.length) {
+                list.appendChild(showFav ? stateBox('favorite', 'Your favorites are empty') : stateBox('music_off', 'No sounds found'));
+                return;
+            }
+            const frag = document.createDocumentFragment();
+            all.slice(0, visible).forEach(t => frag.appendChild(makeCard(t)));
+            if (all.length > visible) {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'neo-btn more-btn';
+                b.textContent = 'Load more (' + (all.length - visible) + ')';
+                b.onclick = () => { visible += PAGE; render(); };
+                frag.appendChild(b);
+            }
+            list.appendChild(frag);
+            syncPlay();
+        }
+
+        function toggleLike(id, btn) {
+            const on = !likes.includes(id);
+            likes = on ? [...likes, id] : likes.filter(i => i !== id);
+            btn.classList.toggle('liked', on);
+            btn.setAttribute('aria-pressed', on);
+            store.set('haitone_likes', likes);
+            if (showFav) render();
+        }
+
+        // --- FIREBASE ---
+        function startFirebase() {
+            if (typeof firebase === 'undefined') { loadError = true; dataReady = true; render(); tryHideSplash(); return; }
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                const db = firebase.firestore();
+
+                db.collection('tone_categories').onSnapshot(snap => {
+                    const names = [];
+                    snap.forEach(d => { const n = d.data().name; if (typeof n === 'string' && n.trim() && !names.includes(n)) names.push(n); });
+                    cats = names.sort((a, b) => a.localeCompare(b));
+                    if (cat !== 'All' && !cats.includes(cat)) cat = 'All';
+                    renderCategories();
+                    render();
+                }, e => console.error('categories:', e));
+
+                db.collection('ringtones').onSnapshot(snap => {
+                    if (snap.metadata.fromCache && snap.empty) return;
+                    const list = [];
+                    snap.forEach(d => { const t = d.data(); if (typeof t.url === 'string' && t.url) list.push({ id: d.id, ...t }); });
+                    list.sort((a, b) => millis(b.timestamp) - millis(a.timestamp));
+                    tones = list;
+                    loaded = true; loadError = false; dataReady = true;
+                    render();
+                    tryHideSplash();
+                }, e => {
+                    console.error('ringtones:', e);
+                    if (!loaded) { loadError = true; render(); }
+                    dataReady = true; tryHideSplash();
+                });
+
+                setTimeout(() => { if (!loaded) { loadError = true; render(); dataReady = true; tryHideSplash(); } }, 12000);
+            } catch (e) {
+                console.error(e);
+                loadError = true; dataReady = true; render(); tryHideSplash();
+            }
+        }
+
+        // --- WIRE UP ---
+        $('favToggleBtn').addEventListener('click', () => { showFav = !showFav; if (showFav) cat = 'All'; resetView(); });
+        $('themeBtn').addEventListener('click', () => toggleThemeMenu());
+        document.querySelectorAll('.theme-opt').forEach(o => o.addEventListener('click', () => setTheme(o.dataset.pref)));
+        document.addEventListener('click', (e) => { if (!e.target.closest('.theme-wrap')) toggleThemeMenu(false); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleThemeMenu(false); });
+        let searchTimer;
+        $('searchInput').addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => { query = e.target.value.trim().toLowerCase(); visible = PAGE; render(); }, 150);
+        });
+
+        renderCategories();
+        render();
+        startFirebase();
+    </script>
+</body>
+</html>
