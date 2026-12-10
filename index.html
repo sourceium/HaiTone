@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#FEF08A">
     <meta name="color-scheme" content="light dark">
     <script>
@@ -22,7 +22,7 @@
     <meta name="keywords" content="Ringtones, Alarm Tones, Notification Sounds, Free Ringtones, Mobile Sounds, Haldarai, HaiTone">
     <meta name="author" content="Haldarai">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://HaiTone.vercel.app">
+    <link rel="canonical" href="https://haitone.vercel.app/">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
 
@@ -153,7 +153,7 @@
         .state-box .material-symbols-rounded { font-size: 48px; opacity: 0.5; }
         .state-box p { font-weight: 800; text-transform: uppercase; opacity: 0.6; }
         .state-box .neo-btn, .more-btn { padding: 12px 28px; font-weight: 800; font-size: 14px; text-transform: uppercase; background: var(--accent-yellow); color: var(--neo-black); }
-        .more-btn { justify-self: center; margin-top: 4px; }
+        .more-btn { grid-column: 1 / -1; justify-self: center; margin-top: 4px; }
 
         /* --- TOAST --- */
         .toast {
@@ -162,6 +162,12 @@
             max-width: 90%; text-align: center; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 3000;
         }
         .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* --- FOOTER --- */
+        .site-footer { max-width: 900px; margin: 0 auto; padding: 0 20px calc(30px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 13px; font-weight: 800; text-transform: uppercase; }
+        .site-footer a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+        .site-footer a:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; }
+        .site-footer span { opacity: 0.6; }
 
         @media (min-width: 768px) { .tone-list { grid-template-columns: repeat(2, 1fr); } }
     </style>
@@ -215,6 +221,12 @@
         <div class="tone-list" id="toneList"></div>
     </main>
 
+    <footer class="site-footer">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <span>© 2026 Haldarai</span>
+    </footer>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <!-- Firebase SDK -->
@@ -243,7 +255,7 @@
         function applyTheme() {
             const dark = themePref === 'dark' || (themePref === 'system' && !!(darkQuery && darkQuery.matches));
             document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1C1C1F' : '#FEF08A');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1F1F23' : '#FEF08A');
             $('themeIcon').textContent = THEMES[themePref].icon;
             document.querySelectorAll('.theme-opt').forEach(o => {
                 const on = o.dataset.pref === themePref;
@@ -368,7 +380,8 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) audio.pause(); });
 
         // --- DOWNLOAD (web) / SET SOUND (Android app) ---
-        const safeName = (s) => (String(s || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 60)) || 'HaiTone';
+        // Unicode-aware so titles in Tamil, Hindi, etc. keep their names instead of all becoming "HaiTone"
+        const safeName = (s) => (String(s || '').replace(/[^\p{L}\p{M}\p{N}_\- ]+/gu, '').trim().replace(/\s+/g, '_').slice(0, 60)) || 'HaiTone';
         function extOf(blob, url) {
             const m = /\.(mp3|m4a|aac|ogg|opus|wav)(?:\?|#|$)/i.exec(url);
             if (m) return m[1].toLowerCase();
@@ -556,22 +569,23 @@
                 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 const db = firebase.firestore();
 
-                db.collection('tone_categories').onSnapshot(snap => {
-                    const names = [];
-                    snap.forEach(d => { const n = d.data().name; if (typeof n === 'string' && n.trim() && !names.includes(n)) names.push(n); });
-                    cats = names.sort((a, b) => a.localeCompare(b));
-                    if (cat !== 'All' && !cats.includes(cat)) cat = 'All';
-                    renderCategories();
-                    render();
-                }, e => console.error('categories:', e));
-
+                // Categories come straight from the tones (same as the admin page),
+                // so a new category shows up as soon as a tone uses it.
                 db.collection('ringtones').onSnapshot(snap => {
                     if (snap.metadata.fromCache && snap.empty) return;
                     const list = [];
-                    snap.forEach(d => { const t = d.data(); if (typeof t.url === 'string' && t.url) list.push({ id: d.id, ...t }); });
+                    snap.forEach(d => {
+                        const t = d.data();
+                        if (typeof t.url === 'string' && t.url) {
+                            list.push({ id: d.id, ...t, category: typeof t.category === 'string' ? t.category.trim() : '' });
+                        }
+                    });
                     list.sort((a, b) => millis(b.timestamp) - millis(a.timestamp));
                     tones = list;
+                    cats = [...new Set(list.map(t => t.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+                    if (cat !== 'All' && !cats.includes(cat)) cat = 'All';
                     loaded = true; loadError = false; dataReady = true;
+                    renderCategories();
                     render();
                     tryHideSplash();
                 }, e => {
