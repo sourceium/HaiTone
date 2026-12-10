@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#FEF08A">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        /* Apply the saved theme before first paint (same key as the main site) */
+        (function () {
+            try {
+                var p = JSON.parse(localStorage.getItem('haitone_theme'));
+                var d = p === 'dark' || (p !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+            } catch (e) {}
+        })();
+    </script>
+
+    <title>Privacy Policy – HaiTone</title>
+    <meta name="description" content="How HaiTone handles your information: no accounts, no ads, and your favorites stay on your device.">
+    <meta name="author" content="Haldarai">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://haitone.vercel.app/privacy.html">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Space+Grotesk:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" />
+
+    <style>
+        :root {
+            color-scheme: light;
+            --neo-black: #121212;
+            --accent-pink: #FBCFE8; --accent-yellow: #FEF08A; --accent-blue: #BFDBFE;
+            --ink: #121212; --surface: #FFFFFF; --bg: #F4F4F5;
+            --divider: #d1d5db;
+            --b: 3px solid var(--ink);
+            --sh-sm: 4px 4px 0px var(--ink);
+            --f-logo: 'Inter', sans-serif; --f-sub: 'Space Grotesk', sans-serif; --f-ui: 'Plus Jakarta Sans', sans-serif;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --ink: #F4F4F5; --surface: #1F1F23; --bg: #121214; --divider: #52525B;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html { background: var(--bg); }
+        body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); overflow-x: hidden; }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0; user-select: none; }
+
+        /* --- BRANDING (same as the main site) --- */
+        .brand-container { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; color: inherit; text-decoration: none; }
+        .brand-top { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .brand-icon { font-variation-settings: 'FILL' 1; color: var(--ink); font-size: 20px; }
+        .brand-divider { width: 1.5px; height: 14px; background-color: var(--divider); }
+        .brand-subtext { font-family: var(--f-sub); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 10px; }
+        .brand-maintext { font-family: var(--f-logo); font-weight: 900; letter-spacing: -1.5px; text-transform: uppercase; font-size: 24px; }
+
+        .main-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: calc(15px + env(safe-area-inset-top, 0px)) 24px 15px;
+            background: var(--surface); border-bottom: var(--b); position: sticky; top: 0; z-index: 100;
+        }
+        .neo-btn {
+            background: var(--surface); color: var(--ink); border: var(--b); border-radius: 12px; box-shadow: var(--sh-sm);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s; text-decoration: none;
+        }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--ink); }
+        .icon-btn { width: 50px; height: 50px; }
+        a:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; }
+
+        /* --- DOCUMENT --- */
+        .doc { max-width: 760px; margin: 0 auto; padding: 28px 20px 10px; }
+        .doc h1 { font-family: var(--f-logo); font-weight: 900; text-transform: uppercase; letter-spacing: -1px; font-size: clamp(30px, 8vw, 46px); line-height: 1.05; overflow-wrap: anywhere; }
+        .updated {
+            display: inline-block; margin: 16px 0 24px; padding: 6px 14px; background: var(--accent-blue); color: var(--neo-black);
+            border: 2.5px solid var(--ink); border-radius: 50px; font-size: 12px; font-weight: 800; text-transform: uppercase;
+        }
+        .card { background: var(--surface); border: var(--b); border-radius: 20px; box-shadow: var(--sh-sm); padding: 20px; margin-bottom: 22px; }
+        .card.summary { background: var(--accent-yellow); color: var(--neo-black); }
+        .card h2 { font-weight: 800; font-size: 19px; line-height: 1.3; margin-bottom: 10px; }
+        .card p, .card li { font-size: 15.5px; line-height: 1.7; font-weight: 500; overflow-wrap: anywhere; }
+        .card p + p, .card p + ul, .card ul + p { margin-top: 10px; }
+        .card ul { padding-left: 22px; }
+        .card li + li { margin-top: 8px; }
+        .card strong { font-weight: 800; }
+        .card a, .site-footer a { color: inherit; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+        .card a:hover { background: var(--accent-yellow); color: var(--neo-black); }
+
+        .doc-nav { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 26px; }
+        .pill { padding: 12px 22px; border-radius: 50px; font-weight: 800; font-size: 13px; text-transform: uppercase; }
+        .pill.alt { background: var(--accent-pink); color: var(--neo-black); }
+
+        .site-footer {
+            max-width: 760px; margin: 0 auto; padding: 0 20px calc(30px + env(safe-area-inset-bottom, 0px));
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 13px; font-weight: 800; text-transform: uppercase;
+        }
+        .site-footer span { opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <a class="brand-container" href="index.html" aria-label="HaiTone home">
+            <div class="brand-top">
+                <span class="material-symbols-rounded brand-icon">music_note</span>
+                <div class="brand-divider"></div>
+                <span class="brand-subtext">HALDARAI</span>
+            </div>
+            <div class="brand-maintext">HAITONE</div>
+        </a>
+        <a class="neo-btn icon-btn" href="index.html" aria-label="Back to HaiTone">
+            <span class="material-symbols-rounded">arrow_back</span>
+        </a>
+    </header>
+
+    <main class="doc">
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated: 10 December 2026</p>
+
+        <section class="card summary" aria-labelledby="short">
+            <h2 id="short">The short version</h2>
+            <ul>
+                <li>There are no accounts. We don't ask for your name, email, phone number or location.</li>
+                <li>Your favorites and theme choice stay on your own device.</li>
+                <li>We don't sell your information, and this website doesn't run ads or analytics tools.</li>
+                <li>The services that deliver the site (listed in section 5) can see technical data such as your IP address, like any website.</li>
+            </ul>
+        </section>
+
+        <section class="card" aria-labelledby="who">
+            <h2 id="who">1. Who we are</h2>
+            <p>HaiTone is a free collection of ringtones, alarm tones and notification sounds. It is available as a website at haitone.vercel.app and as an Android app that shows the same site. HaiTone is run by Haldarai ("we", "us").</p>
+            <p>Questions about this policy? Email <a href="mailto:businesshaldarai@gmail.com">businesshaldarai@gmail.com</a>.</p>
+        </section>
+
+        <section class="card" aria-labelledby="device">
+            <h2 id="device">2. Information stored on your device</h2>
+            <p>HaiTone saves two things in your browser's local storage so it works the way you expect:</p>
+            <ul>
+                <li>your theme choice (system, light or dark), and</li>
+                <li>your list of favorite sounds.</li>
+            </ul>
+            <p>This stays on your device. It is not sent to us. You can remove it any time by clearing your browser's site data, or the app's storage in your Android settings.</p>
+        </section>
+
+        <section class="card" aria-labelledby="technical">
+            <h2 id="technical">3. Technical data from your visit</h2>
+            <p>When you open HaiTone, your device connects to our hosting provider and to the services that supply parts of the site (see section 5). As with any website, they can see technical information such as your IP address, browser and device type, the pages and files requested, and the time of the request.</p>
+            <p>We use this only to run, secure and fix the site. We don't use it to identify you or to build profiles about you.</p>
+        </section>
+
+        <section class="card" aria-labelledby="contact-us">
+            <h2 id="contact-us">4. If you contact us</h2>
+            <p>If you email us, we use your email address and your message only to reply to you, and we keep the conversation for as long as we need it for that.</p>
+        </section>
+
+        <section class="card" aria-labelledby="services">
+            <h2 id="services">5. Services we use</h2>
+            <p>HaiTone relies on these providers. Each has its own privacy policy, and we don't control how they handle data.</p>
+            <ul>
+                <li><strong>Vercel</strong> hosts the website. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">Vercel privacy notice</a></li>
+                <li><strong>Google Firebase (Cloud Firestore)</strong> stores the list of sounds (titles, categories and links) that the site loads. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy</a></li>
+                <li><strong>Google Fonts</strong> delivers the fonts and icons you see. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy policy</a></li>
+                <li><strong>Cloudinary and other file hosts</strong> store and deliver the audio files you preview or download. <a href="https://cloudinary.com/privacy" target="_blank" rel="noopener">Cloudinary privacy policy</a></li>
+            </ul>
+        </section>
+
+        <section class="card" aria-labelledby="cookies">
+            <h2 id="cookies">6. Cookies</h2>
+            <p>HaiTone does not set its own cookies. The services in section 5 may use cookies or similar technology for technical purposes, such as delivering content and keeping their systems secure.</p>
+        </section>
+
+        <section class="card" aria-labelledby="android">
+            <h2 id="android">7. The Android app</h2>
+            <p>The HaiTone Android app shows this website. When you choose to set a sound as a ringtone, alarm or notification, the app downloads that sound and may ask Android for the permission it needs to change your sound settings. It uses that permission only for the action you chose.</p>
+        </section>
+
+        <section class="card" aria-labelledby="sharing">
+            <h2 id="sharing">8. How we use and share information</h2>
+            <p>We use the information described above only to run HaiTone: to show and play sounds, remember your preferences, keep the site working and secure, and answer your messages.</p>
+            <p>We don't sell or rent personal information. We share it only with the providers in section 5 as needed to run the site, or when the law requires it.</p>
+        </section>
+
+        <section class="card" aria-labelledby="keep">
+            <h2 id="keep">9. How long we keep it</h2>
+            <p>Favorites and theme stay on your device until you clear them. Technical logs are kept by our providers under their own policies. Emails are kept only as long as needed to deal with your message.</p>
+        </section>
+
+        <section class="card" aria-labelledby="security">
+            <h2 id="security">10. Security</h2>
+            <p>The site is served over HTTPS, and the tools that change the list of sounds are limited to the site owner. No online service can promise perfect security, but we take reasonable care.</p>
+        </section>
+
+        <section class="card" aria-labelledby="rights">
+            <h2 id="rights">11. Your choices and rights</h2>
+            <p>You can clear your saved favorites and theme at any time. You can also email us to ask what we hold about you, or to ask us to correct or delete it. Depending on where you live (for example under India's Digital Personal Data Protection Act, the EU and UK GDPR, or California law) you may have extra rights, and we will respect them. We hold very little about visitors, and we'll tell you honestly what we have.</p>
+        </section>
+
+        <section class="card" aria-labelledby="children">
+            <h2 id="children">12. Children</h2>
+            <p>HaiTone is not aimed at children under 13, and we don't knowingly collect personal information from them. If you think a child has sent us personal information, email us and we'll delete it.</p>
+        </section>
+
+        <section class="card" aria-labelledby="transfers">
+            <h2 id="transfers">13. Where data is processed</h2>
+            <p>Our providers operate around the world, so technical data may be processed in countries other than your own, including the United States.</p>
+        </section>
+
+        <section class="card" aria-labelledby="changes">
+            <h2 id="changes">14. Changes to this policy</h2>
+            <p>If we change how HaiTone handles information, we'll update this page and the date at the top. If we start using ads or analytics, we'll say so here first.</p>
+        </section>
+
+        <section class="card" aria-labelledby="reach">
+            <h2 id="reach">15. Contact</h2>
+            <p>Haldarai<br>Email: <a href="mailto:businesshaldarai@gmail.com">businesshaldarai@gmail.com</a></p>
+        </section>
+
+        <nav class="doc-nav" aria-label="More">
+            <a class="neo-btn pill alt" href="terms.html">Terms of Service</a>
+            <a class="neo-btn pill" href="index.html">Back to sounds</a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <a href="privacy.html" aria-current="page">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <span>© 2026 Haldarai</span>
+    </footer>
+
+</body>
+</html>
