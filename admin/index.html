@@ -58,7 +58,10 @@
         input, select { width: 100%; padding: 13px 14px; background: var(--surface); border: var(--b); border-radius: 12px; font-size: 16px; font-weight: 700; }
         input[type=file] { padding: 10px; font-size: 14px; }
         .hint { font-size: 12px; font-weight: 700; opacity: 0.65; margin-top: 4px; }
+        .field > .hint { text-transform: none; font-weight: 700; }
         .err { color: #DC2626; font-weight: 800; font-size: 13px; margin-top: 12px; min-height: 18px; }
+        .or { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; opacity: 0.6; }
+        .or::before, .or::after { content: ''; flex: 1; border-top: 2px solid var(--ink); }
         .seg { display: flex; gap: 10px; margin-bottom: 14px; }
         .seg .btn { flex: 1; box-shadow: 3px 3px 0 var(--ink); }
         .seg .btn.on { background: var(--blue); color: #121212; }
@@ -94,6 +97,8 @@
             <label class="field"><span>Email</span><input id="email" type="email" autocomplete="username" required></label>
             <label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
             <button class="btn primary full" id="loginBtn" type="submit">Sign in</button>
+            <div class="or" aria-hidden="true">or</div>
+            <button class="btn full" id="googleBtn" type="button"><span class="material-symbols-rounded">login</span>Sign in with Google</button>
             <p class="err" id="loginErr" role="alert"></p>
         </form>
     </div>
@@ -197,7 +202,8 @@
 };
         const COL = 'ringtones';
         const MAX_MB = 10;
-        let auth, db, tones = [], unsub = null, editId = null, src = 'upload', draftUrl = '';
+        // draftUrl = URL of the file just uploaded; origUrl = URL the tone had when editing started; upXhr = upload in flight
+        let auth, db, tones = [], unsub = null, editId = null, src = 'upload', draftUrl = '', origUrl = '', upXhr = null;
         const audio = new Audio();
         audio.preload = 'none';
         let playingId = null;
@@ -231,7 +237,13 @@
             auth.onAuthStateChanged(u => {
                 if (unsub) { unsub(); unsub = null; }
                 $('login').hidden = !!u; $('app').hidden = !u;
-                if (!u) return;
+                if (!u) {
+                    // signed out: drop everything that belongs to the previous session
+                    audio.pause(); playingId = null; tones = [];
+                    resetForm(); showTab('tones');
+                    $('password').value = ''; $('q').value = '';
+                    return;
+                }
                 $('who').textContent = u.email || '';
                 unsub = db.collection(COL).onSnapshot(snap => {
                     tones = snap.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -243,6 +255,7 @@
         }
         $('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!auth) { $('loginErr').textContent = 'Firebase failed to load. Check your internet connection.'; return; }
             const btn = $('loginBtn'); btn.disabled = true; $('loginErr').textContent = '';
             try { await auth.signInWithEmailAndPassword($('email').value.trim(), $('password').value); }
             catch (err) {
@@ -253,6 +266,30 @@
                     : 'Sign in failed. Make sure Email/Password sign-in is enabled.';
             } finally { btn.disabled = false; }
         });
+        // Google sign-in (popup). The Google provider must be enabled in Firebase Authentication.
+        $('googleBtn').addEventListener('click', async () => {
+            if (!auth) { $('loginErr').textContent = 'Firebase failed to load. Check your internet connection.'; return; }
+            const btns = [$('googleBtn'), $('loginBtn')];
+            btns.forEach(b => { b.disabled = true; }); $('loginErr').textContent = '';
+            try {
+                // must be the first thing awaited, so the browser still counts this as a click and does not block the popup
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                await auth.signInWithPopup(provider);
+            } catch (err) {
+                const c = (err && err.code) || '';
+                $('loginErr').textContent =
+                    c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' ? '' // closed on purpose, nothing to report
+                    : c === 'auth/popup-blocked' ? 'The Google popup was blocked. Allow popups for this site and try again.'
+                    : c === 'auth/operation-not-supported-in-this-environment' ? 'Google sign-in does not work in this browser. Open this page in Chrome or Safari.'
+                    : c === 'auth/operation-not-allowed' ? 'Google sign-in is off. Enable it in Firebase > Authentication > Sign-in method.'
+                    : c === 'auth/unauthorized-domain' ? 'This domain is not allowed. Add it in Firebase > Authentication > Settings > Authorized domains.'
+                    : c === 'auth/account-exists-with-different-credential' ? 'This email already has an account. Sign in with your password instead.'
+                    : c === 'auth/too-many-requests' ? 'Too many attempts. Try again later.'
+                    : c === 'auth/network-request-failed' ? 'No internet connection.'
+                    : 'Google sign-in failed. Try again.';
+            } finally { btns.forEach(b => { b.disabled = false; }); }
+        });
         $('logoutBtn').addEventListener('click', () => { audio.pause(); auth.signOut(); });
 
         // --- tabs ---
@@ -260,6 +297,7 @@
             document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
             ['tones', 'add', 'cats', 'settings'].forEach(n => { $('tab-' + n).hidden = n !== name; });
             if (name !== 'tones') { audio.pause(); }
+            if (name !== 'add') { $('prev').pause(); }
             window.scrollTo(0, 0);
         }
         document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -323,11 +361,14 @@
         // --- admin preview player ---
         function togglePlay(t) {
             if (playingId === t.id) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); return; }
+            if (!/^https:\/\//i.test(t.url || '')) { toast('This tone has no valid audio link'); return; }
             playingId = t.id; audio.src = t.url;
-            audio.play().catch(e => { if (e.name !== 'AbortError') toast('Could not play this link'); });
+            audio.play().catch(e => { if (e.name !== 'AbortError') playFailed(); });
         }
+        // one place for play failures, so the play() rejection and the audio "error" event never both toast
+        function playFailed() { if (!playingId) return; toast('Could not play this link'); playingId = null; renderTones(); }
         ['play', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, () => { if (ev === 'ended') playingId = null; renderTones(); }));
-        audio.addEventListener('error', () => { if (playingId) { toast('Could not play this link'); playingId = null; renderTones(); } });
+        audio.addEventListener('error', playFailed);
 
         // --- add / edit form ---
         function setSrc(s) {
@@ -340,43 +381,56 @@
 
         function setPreview(url) {
             const p = $('prev');
-            if (!url) { p.pause(); p.removeAttribute('src'); p.hidden = true; return; }
+            if (!url) { p.pause(); p.removeAttribute('src'); p.load(); p.hidden = true; return; }
             p.src = url; p.hidden = false;
         }
+        function cancelUpload() { const x = upXhr; upXhr = null; if (x) x.abort(); }
         function resetForm() {
-            editId = null; draftUrl = '';
+            cancelUpload();
+            editId = null; draftUrl = ''; origUrl = '';
             ['title', 'category', 'url'].forEach(i => { $(i).value = ''; });
             $('file').value = ''; $('upStatus').textContent = ''; $('progWrap').hidden = true; $('prog').style.width = '0';
+            $('saveBtn').disabled = false;
             $('formTitle').textContent = 'Add new tone'; $('saveBtn').textContent = 'Save tone'; $('cancelBtn').hidden = true;
             setSrc('upload'); setPreview('');
         }
         function startEdit(t) {
             audio.pause();
-            editId = t.id; draftUrl = t.url;
-            $('title').value = t.title; $('category').value = t.category; $('url').value = t.url;
+            resetForm(); // clear anything left over from a half-filled Add form or an upload still running
+            editId = t.id; origUrl = t.url || '';
+            $('title').value = t.title; $('category').value = t.category; $('url').value = origUrl;
             $('formTitle').textContent = 'Edit tone'; $('saveBtn').textContent = 'Update tone'; $('cancelBtn').hidden = false;
-            setSrc('url'); setPreview(t.url); showTab('add');
+            setSrc('url'); setPreview(origUrl); showTab('add');
         }
         $('cancelBtn').addEventListener('click', () => { resetForm(); showTab('tones'); });
         $('url').addEventListener('change', () => { const u = $('url').value.trim(); setPreview(/^https:\/\//i.test(u) ? u : ''); });
 
         // Upload to Cloudinary (unsigned) with progress
         $('file').addEventListener('change', () => {
+            // a new selection (or clearing it) always discards the previous upload
+            cancelUpload();
+            draftUrl = ''; $('saveBtn').disabled = false;
+            $('progWrap').hidden = true; $('prog').style.width = '0'; $('upStatus').textContent = '';
+            setPreview(origUrl);
             const f = $('file').files[0];
             if (!f) return;
             const c = cfg.get();
             if (!c.cloud || !c.preset) { toast('Add Cloudinary details in Settings first'); $('file').value = ''; return; }
-            if (!/^audio\//.test(f.type)) { toast('Please choose an audio file'); $('file').value = ''; return; }
+            // some browsers report an empty MIME type for .m4a/.ogg, so fall back to the extension
+            if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$/i.test(f.name)) { toast('Please choose an audio file'); $('file').value = ''; return; }
             if (f.size > MAX_MB * 1024 * 1024) { toast('File is larger than ' + MAX_MB + ' MB'); $('file').value = ''; return; }
             if (!$('title').value.trim()) $('title').value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 60);
 
             const fd = new FormData();
             fd.append('file', f); fd.append('upload_preset', c.preset);
             const x = new XMLHttpRequest();
+            upXhr = x;
             x.open('POST', 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(c.cloud) + '/auto/upload');
             $('progWrap').hidden = false; $('prog').style.width = '0'; $('upStatus').textContent = 'Uploading...'; $('saveBtn').disabled = true;
             x.upload.onprogress = (e) => { if (e.lengthComputable) $('prog').style.width = (e.loaded / e.total * 100) + '%'; };
             x.onload = () => {
+                if (upXhr !== x) return; // cancelled or replaced by a newer upload
+                upXhr = null;
                 $('saveBtn').disabled = false;
                 try {
                     const r = JSON.parse(x.responseText);
@@ -384,16 +438,18 @@
                     draftUrl = r.secure_url; setPreview(draftUrl); $('upStatus').textContent = 'Uploaded. Ready to save.';
                 } catch (err) { $('upStatus').textContent = 'Upload failed: ' + err.message; draftUrl = ''; }
             };
-            x.onerror = () => { $('saveBtn').disabled = false; $('upStatus').textContent = 'Upload failed. Check your connection.'; };
+            x.onerror = () => { if (upXhr !== x) return; upXhr = null; $('saveBtn').disabled = false; $('upStatus').textContent = 'Upload failed. Check your connection.'; };
             x.send(fd);
         });
 
         function probe(url) {
             return new Promise((res, rej) => {
                 const a = new Audio(); a.preload = 'metadata';
-                const t = setTimeout(rej, 10000);
-                a.onloadedmetadata = () => { clearTimeout(t); res(); };
-                a.onerror = () => { clearTimeout(t); rej(); };
+                let t;
+                const done = (fn) => { clearTimeout(t); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src'); a.load(); fn(); }; // stop the download
+                t = setTimeout(() => done(rej), 10000);
+                a.onloadedmetadata = () => done(res);
+                a.onerror = () => done(rej);
                 a.src = url;
             });
         }
@@ -406,7 +462,7 @@
             if (!/^https:\/\//i.test(url)) return toast(src === 'url' ? 'Audio link must start with https://' : 'Upload a file first');
             const btn = $('saveBtn'); btn.disabled = true;
             try {
-                if (src === 'url' && url !== draftUrl) {
+                if (src === 'url' && url !== origUrl) {
                     try { await probe(url); } catch (e) { if (!confirm('This link could not be played in the browser. Save anyway?')) return; }
                 }
                 if (editId) await db.collection(COL).doc(editId).update({ title, category, url });
@@ -419,7 +475,11 @@
 
         async function delTone(t) {
             if (!confirm('Delete "' + t.title + '"? This cannot be undone.\n(The audio file itself stays on your host.)')) return;
-            try { if (playingId === t.id) { audio.pause(); playingId = null; } await db.collection(COL).doc(t.id).delete(); toast('Deleted'); }
+            try {
+                if (playingId === t.id) { audio.pause(); playingId = null; }
+                if (editId === t.id) resetForm(); // don't keep editing a tone that is about to disappear
+                await db.collection(COL).doc(t.id).delete(); toast('Deleted');
+            }
             catch (e) { fail(e); }
         }
 
