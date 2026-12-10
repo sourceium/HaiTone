@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#FEF08A">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        /* Apply the saved theme before first paint (same key as the main site) */
+        (function () {
+            try {
+                var p = JSON.parse(localStorage.getItem('haitone_theme'));
+                var d = p === 'dark' || (p !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+            } catch (e) {}
+        })();
+    </script>
+
+    <title>Terms of Service – HaiTone</title>
+    <meta name="description" content="The rules for using HaiTone: free sounds for personal use, what you can and can't do, and how to report a copyright problem.">
+    <meta name="author" content="Haldarai">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://haitone.vercel.app/terms.html">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Space+Grotesk:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" />
+
+    <style>
+        :root {
+            color-scheme: light;
+            --neo-black: #121212;
+            --accent-pink: #FBCFE8; --accent-yellow: #FEF08A; --accent-blue: #BFDBFE;
+            --ink: #121212; --surface: #FFFFFF; --bg: #F4F4F5;
+            --divider: #d1d5db;
+            --b: 3px solid var(--ink);
+            --sh-sm: 4px 4px 0px var(--ink);
+            --f-logo: 'Inter', sans-serif; --f-sub: 'Space Grotesk', sans-serif; --f-ui: 'Plus Jakarta Sans', sans-serif;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --ink: #F4F4F5; --surface: #1F1F23; --bg: #121214; --divider: #52525B;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html { background: var(--bg); }
+        body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); overflow-x: hidden; }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0; user-select: none; }
+
+        /* --- BRANDING (same as the main site) --- */
+        .brand-container { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; color: inherit; text-decoration: none; }
+        .brand-top { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .brand-icon { font-variation-settings: 'FILL' 1; color: var(--ink); font-size: 20px; }
+        .brand-divider { width: 1.5px; height: 14px; background-color: var(--divider); }
+        .brand-subtext { font-family: var(--f-sub); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 10px; }
+        .brand-maintext { font-family: var(--f-logo); font-weight: 900; letter-spacing: -1.5px; text-transform: uppercase; font-size: 24px; }
+
+        .main-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: calc(15px + env(safe-area-inset-top, 0px)) 24px 15px;
+            background: var(--surface); border-bottom: var(--b); position: sticky; top: 0; z-index: 100;
+        }
+        .neo-btn {
+            background: var(--surface); color: var(--ink); border: var(--b); border-radius: 12px; box-shadow: var(--sh-sm);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s; text-decoration: none;
+        }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--ink); }
+        .icon-btn { width: 50px; height: 50px; }
+        a:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; }
+
+        /* --- DOCUMENT --- */
+        .doc { max-width: 760px; margin: 0 auto; padding: 28px 20px 10px; }
+        .doc h1 { font-family: var(--f-logo); font-weight: 900; text-transform: uppercase; letter-spacing: -1px; font-size: clamp(30px, 8vw, 46px); line-height: 1.05; overflow-wrap: anywhere; }
+        .updated {
+            display: inline-block; margin: 16px 0 24px; padding: 6px 14px; background: var(--accent-blue); color: var(--neo-black);
+            border: 2.5px solid var(--ink); border-radius: 50px; font-size: 12px; font-weight: 800; text-transform: uppercase;
+        }
+        .card { background: var(--surface); border: var(--b); border-radius: 20px; box-shadow: var(--sh-sm); padding: 20px; margin-bottom: 22px; }
+        .card.summary { background: var(--accent-yellow); color: var(--neo-black); }
+        .card h2 { font-weight: 800; font-size: 19px; line-height: 1.3; margin-bottom: 10px; }
+        .card p, .card li { font-size: 15.5px; line-height: 1.7; font-weight: 500; overflow-wrap: anywhere; }
+        .card p + p, .card p + ul, .card ul + p { margin-top: 10px; }
+        .card ul { padding-left: 22px; }
+        .card li + li { margin-top: 8px; }
+        .card strong { font-weight: 800; }
+        .card a, .site-footer a { color: inherit; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+        .card a:hover { background: var(--accent-yellow); color: var(--neo-black); }
+
+        .doc-nav { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 26px; }
+        .pill { padding: 12px 22px; border-radius: 50px; font-weight: 800; font-size: 13px; text-transform: uppercase; }
+        .pill.alt { background: var(--accent-pink); color: var(--neo-black); }
+
+        .site-footer {
+            max-width: 760px; margin: 0 auto; padding: 0 20px calc(30px + env(safe-area-inset-bottom, 0px));
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 13px; font-weight: 800; text-transform: uppercase;
+        }
+        .site-footer span { opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <a class="brand-container" href="index.html" aria-label="HaiTone home">
+            <div class="brand-top">
+                <span class="material-symbols-rounded brand-icon">music_note</span>
+                <div class="brand-divider"></div>
+                <span class="brand-subtext">HALDARAI</span>
+            </div>
+            <div class="brand-maintext">HAITONE</div>
+        </a>
+        <a class="neo-btn icon-btn" href="index.html" aria-label="Back to HaiTone">
+            <span class="material-symbols-rounded">arrow_back</span>
+        </a>
+    </header>
+
+    <main class="doc">
+        <h1>Terms of Service</h1>
+        <p class="updated">Last updated: 10 December 2026</p>
+
+        <section class="card summary" aria-labelledby="short">
+            <h2 id="short">The short version</h2>
+            <ul>
+                <li>HaiTone is free. Use the sounds as ringtones, alarms and notifications on your own devices.</li>
+                <li>Don't resell, re-upload or redistribute the sounds, and don't scrape the site.</li>
+                <li>Sounds belong to their owners. If one of yours shouldn't be here, email us and we'll review it.</li>
+                <li>The service is provided as is, and we can change or stop it at any time.</li>
+            </ul>
+        </section>
+
+        <section class="card" aria-labelledby="agree">
+            <h2 id="agree">1. Agreeing to these terms</h2>
+            <p>These terms apply to the HaiTone website at haitone.vercel.app and the HaiTone Android app (together, "HaiTone"), run by Haldarai ("we", "us"). By using HaiTone you agree to them and to our <a href="privacy.html">Privacy Policy</a>. If you don't agree, please don't use HaiTone.</p>
+        </section>
+
+        <section class="card" aria-labelledby="service">
+            <h2 id="service">2. What HaiTone offers</h2>
+            <p>HaiTone lets you preview, download and, in the Android app, set free ringtones, alarm tones and notification sounds. We may add, change or remove sounds and features at any time, and we may pause or end the service without notice.</p>
+        </section>
+
+        <section class="card" aria-labelledby="license">
+            <h2 id="license">3. Using the sounds</h2>
+            <p>You may use the sounds for your own personal, non-commercial use, such as setting them on your own phone.</p>
+            <p>You may not:</p>
+            <ul>
+                <li>sell, rent or charge for the sounds;</li>
+                <li>upload or share them on other websites, apps, stores or sound libraries, or bundle them into other products;</li>
+                <li>use them in commercial work, such as apps, games, videos or advertising, without permission from the rights owner;</li>
+                <li>claim them as your own.</li>
+            </ul>
+            <p>Some sounds may come from third parties. Whoever created a sound keeps their rights in it, and your permission to use it is limited to what's described here.</p>
+        </section>
+
+        <section class="card" aria-labelledby="rules">
+            <h2 id="rules">4. Acceptable use</h2>
+            <p>When you use HaiTone, please don't:</p>
+            <ul>
+                <li>use bots, scrapers or scripts to bulk-download sounds or copy the catalogue;</li>
+                <li>overload, disrupt or try to break the site, its servers or its security;</li>
+                <li>try to reach the private admin area, the database or anyone's account without permission;</li>
+                <li>use HaiTone for anything unlawful.</li>
+            </ul>
+        </section>
+
+        <section class="card" aria-labelledby="ip">
+            <h2 id="ip">5. Our content and branding</h2>
+            <p>The HaiTone name, design, code and layout belong to us. These terms don't give you any right to use them, other than to use the service as described here.</p>
+        </section>
+
+        <section class="card" aria-labelledby="copyright">
+            <h2 id="copyright">6. Copyright concerns</h2>
+            <p>If you own the rights to a sound on HaiTone and think it shouldn't be here, email <a href="mailto:businesshaldarai@gmail.com">businesshaldarai@gmail.com</a> with:</p>
+            <ul>
+                <li>what the work is and how you can show it's yours;</li>
+                <li>the name of the sound on HaiTone (or its link);</li>
+                <li>your name and contact details;</li>
+                <li>a statement that you believe in good faith that the use isn't authorized, and that your information is accurate.</li>
+            </ul>
+            <p>We'll review it promptly and remove the sound where that's appropriate.</p>
+        </section>
+
+        <section class="card" aria-labelledby="device">
+            <h2 id="device">7. Your device and settings</h2>
+            <p>When you set a sound as a ringtone, alarm or notification, you're changing settings on your own device. You're responsible for those choices. Check the volume before you rely on a sound, and please don't depend on any sound as your only way to wake up or to receive an urgent alert. Sounds may not play the same on every device or file format.</p>
+        </section>
+
+        <section class="card" aria-labelledby="third">
+            <h2 id="third">8. Third-party services</h2>
+            <p>HaiTone uses services run by other companies, such as hosting, a database, fonts and file storage. They're described in the Privacy Policy. We aren't responsible for their services or for any other websites we may link to.</p>
+        </section>
+
+        <section class="card" aria-labelledby="warranty">
+            <h2 id="warranty">9. No warranty</h2>
+            <p>HaiTone is provided "as is" and "as available". We don't promise that it will always work, be free of errors, or be available without interruption, or that every sound will suit your device.</p>
+        </section>
+
+        <section class="card" aria-labelledby="liability">
+            <h2 id="liability">10. Limits on our responsibility</h2>
+            <p>To the fullest extent the law allows, we aren't liable for any indirect, incidental, special or consequential loss, or for lost data or profits, arising from your use of HaiTone. Because HaiTone is free, our total liability for any claim is limited to the amount you paid us to use it, which is zero. Nothing in these terms limits any right or liability that the law doesn't allow us to limit.</p>
+        </section>
+
+        <section class="card" aria-labelledby="ending">
+            <h2 id="ending">11. Ending your use</h2>
+            <p>You can stop using HaiTone at any time. We may block or restrict access for anyone who breaks these terms or misuses the service.</p>
+        </section>
+
+        <section class="card" aria-labelledby="changes">
+            <h2 id="changes">12. Changes to these terms</h2>
+            <p>We may update these terms from time to time. The date at the top shows when they last changed. If you keep using HaiTone after an update, that means you accept the new terms.</p>
+        </section>
+
+        <section class="card" aria-labelledby="law">
+            <h2 id="law">13. Governing law</h2>
+            <p>These terms are governed by the laws of India. If any part of them can't be enforced, the rest still applies.</p>
+        </section>
+
+        <section class="card" aria-labelledby="reach">
+            <h2 id="reach">14. Contact</h2>
+            <p>Haldarai<br>Email: <a href="mailto:businesshaldarai@gmail.com">businesshaldarai@gmail.com</a></p>
+        </section>
+
+        <nav class="doc-nav" aria-label="More">
+            <a class="neo-btn pill alt" href="privacy.html">Privacy Policy</a>
+            <a class="neo-btn pill" href="index.html">Back to sounds</a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html" aria-current="page">Terms of Service</a>
+        <span>© 2026 Haldarai</span>
+    </footer>
+
+</body>
+</html>
